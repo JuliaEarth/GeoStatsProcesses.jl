@@ -20,7 +20,7 @@ accepts the following neighbor search options.
 * `minneighbors` - Minimum number of neighbors (default to `1`)
 * `maxneighbors` - Maximum number of neighbors (default to `26`)
 * `neighborhood` - Search neighborhood (default to `nothing`)
-* `distance`     - Distance used to find nearest neighbors (default to `Euclidean()`)
+* `distance`     - Distance used to find nearest neighbors (default to `EuclideanDistance()`)
 
 ## References
 
@@ -48,7 +48,7 @@ length is large compared to the grid itself.
   minneighbors::Int = 1
   maxneighbors::Int = 26
   neighborhood::N = nothing
-  distance::D = Euclidean()
+  distance::D = EuclideanDistance()
 end
 
 function preprocess(::AbstractRNG, process::GaussianProcess, method::FFTSIM, init, domain, data)

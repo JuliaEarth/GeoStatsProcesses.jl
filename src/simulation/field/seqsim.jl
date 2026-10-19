@@ -18,7 +18,7 @@ value to the current element by sampling from the conditional distribution.
 * `minneighbors` - Minimum number of neighbors (default to `1`)
 * `maxneighbors` - Maximum number of neighbors (default to `26`)
 * `neighborhood` - Search neighborhood (default to `:range`)
-* `distance`     - Distance for nearest neighbors (default to `Euclidean()`)
+* `distance`     - Distance for nearest neighbors (default to `EuclideanDistance()`)
 
 The conditional distribution is approximated based on a number `n` of
 neighbors such that `minneighbors` ≤ `n` ≤ `maxneighbors`.
@@ -44,7 +44,7 @@ neighbors are used in the underlying geostatistical model.
   minneighbors::Int = 1
   maxneighbors::Int = 26
   neighborhood::N = :range
-  distance::D = Euclidean()
+  distance::D = EuclideanDistance()
 end
 
 function preprocess(::AbstractRNG, process, method::SEQSIM, init, domain, data)
@@ -219,8 +219,8 @@ function _search(dom, dat, neigh, method)
 
   # determine search method
   searcher = if isnothing(neigh)
-    # nearest neighbor search with a metric
-    KNearestSearch(sdom, nmax; metric=dist)
+    # nearest neighbor search with a distance
+    KNearestSearch(sdom, nmax; distance=dist)
   else
     # neighbor search with ball neighborhood
     KBallSearch(sdom, nmax, neigh)
