@@ -52,7 +52,7 @@ function preprocess(::AbstractRNG, process, method::SEQSIM, init, domain, data)
   func = process.func
 
   # scale objects for numerical stability
-  dom, dat, fun, neigh = _scale(domain, data, func, method.neighborhood)
+  fun, dom, dat, neigh = _scale(func, domain, data, method.neighborhood)
 
   # augment domain, determine search method and min/max neighbors
   sdom, path, searcher, nmin, nmax = _search(dom, dat, neigh, method)
@@ -159,15 +159,17 @@ end
 # SCALING
 # --------
 
-function _scale(dom, dat, fun, neigh)
-  α₁ = _scalefactor(dom)
-  α₂ = isnothing(dat) ? 1 : _scalefactor(domain(dat))
-  α₃ = _scalefactor(fun)
-  α = inv(max(α₁, α₂, α₃))
+function _scale(fun, dom, dat, neigh)
+  l₁ = _scalefactor(fun)
+  l₂ = _scalefactor(dom) |> unit(l₁)
+  l₃ = isnothing(dat) ? oneunit(l₁) : _scalefactor(domain(dat)) |> unit(l₁)
+  lₘ = max(l₁, l₂, l₃)
+  α = ustrip(inv(lₘ))
+  u = unit(lₘ)
 
-  sdom = dom |> Scale(α)
-  sdat = isnothing(dat) ? nothing : (dat |> Scale(α))
   sfun = GeoStatsFunctions.scale(fun, α)
+  sdom = dom |> LengthUnit(u) |> Scale(α)
+  sdat = isnothing(dat) ? nothing : (dat |> LengthUnit(u) |> Scale(α))
   sneigh = if neigh isa MetricBall
     α * neigh
   elseif neigh == :range
@@ -176,17 +178,18 @@ function _scale(dom, dat, fun, neigh)
     nothing
   end
 
-  sdom, sdat, sfun, sneigh
+  sfun, sdom, sdat, sneigh
 end
+
+_scalefactor(fun::GeoStatsFunction) = range(fun)
 
 function _scalefactor(domain::Domain)
-  pmin, pmax = extrema(boundingbox(domain))
-  cmin = abs.(to(pmin))
-  cmax = abs.(to(pmax))
-  ustrip(max(cmin..., cmax...))
+  bbox = boundingbox(domain)
+  a, b = extrema(bbox)
+  xmin = map(abs, to(a))
+  xmax = map(abs, to(b))
+  max(xmin..., xmax...)
 end
-
-_scalefactor(fun::GeoStatsFunction) = ustrip(range(fun))
 
 # ----------
 # SEARCHING
