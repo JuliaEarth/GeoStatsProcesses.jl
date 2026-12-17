@@ -14,7 +14,7 @@ value to the current element by sampling from the conditional distribution.
 
 ## Options
 
-* `path`         - Simulation path (default to `LinearPath()`)
+* `path`         - Simulation path (default to `RandomPath()`)
 * `minneighbors` - Minimum number of neighbors (default to `1`)
 * `maxneighbors` - Maximum number of neighbors (default to `26`)
 * `neighborhood` - Search neighborhood (default to `:range`)
@@ -40,7 +40,7 @@ simulation path. Care must be taken to make sure that enough
 neighbors are used in the underlying geostatistical model.
 """
 @kwdef struct SEQSIM{P,N,D} <: FieldSimulationMethod
-  path::P = LinearPath()
+  path::P = RandomPath()
   minneighbors::Int = 1
   maxneighbors::Int = 26
   neighborhood::N = :range

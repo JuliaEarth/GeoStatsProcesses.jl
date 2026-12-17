@@ -167,7 +167,7 @@ end
 
 function defaultsimulation(process::IndicatorProcess, dom; data=nothing)
   path = if isnothing(data)
-    LinearPath()
+    RandomPath()
   else
     d = domain(data)
     s = KNearestSearch(dom, 1)
